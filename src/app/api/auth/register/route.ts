@@ -52,6 +52,7 @@ export async function POST(req: Request) {
       success: true,
       message: "OTP sent to email"
     });
+
   } catch (error) {
     console.error("REGISTER ERROR:", error);
     return NextResponse.json(

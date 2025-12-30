@@ -10,10 +10,7 @@ export async function POST(req: Request) {
 
     const user = await User.findOne({ email });
 
-    if (!user)
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-
-    if (user.otp !== otp)
+    if (!user || user.otp !== otp)
       return NextResponse.json({ error: "Invalid OTP" }, { status: 400 });
 
     if (user.otpExpiry < new Date())
@@ -26,9 +23,7 @@ export async function POST(req: Request) {
     await user.save();
 
     return NextResponse.json({ success: true });
-
-  } catch (error) {
-    console.error("VERIFY OTP ERROR:", error);
+  } catch {
     return NextResponse.json(
       { error: "OTP verification failed" },
       { status: 500 }

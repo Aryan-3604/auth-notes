@@ -1,25 +1,28 @@
-import { Resend } from "resend";
-
-const resend = new Resend(process.env.RESEND_API_KEY!);
+import nodemailer from "nodemailer";
 
 export const sendOTP = async (email: string, otp: string) => {
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: process.env.EMAIL_USER!,
+      pass: process.env.EMAIL_PASS!,
+    },
+    tls: {
+      rejectUnauthorized: false,
+    },
+  });
 
-
-  if (process.env.NODE_ENV === "development") {
-    console.log("DEV OTP:", otp);
-    return;
-  }
-
-
-  await resend.emails.send({
-    from: "Notes App <no-reply@yourdomain.com>",
+  await transporter.sendMail({
+    from: `"Notes App" <${process.env.EMAIL_USER}>`,
     to: email,
     subject: "Your OTP Code",
     html: `
-      <h2>Email Verification</h2>
-      <p>Your OTP is:</p>
-      <h1>${otp}</h1>
-      <p>Valid for 5 minutes</p>
+      <div style="font-family: Arial">
+        <h2>Email Verification</h2>
+        <p>Your OTP is:</p>
+        <h1>${otp}</h1>
+        <p>This OTP expires in 5 minutes.</p>
+      </div>
     `,
   });
 };
